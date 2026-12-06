@@ -63,6 +63,7 @@ export default function HeaderClient({ menuItems }: HeaderClientProps) {
                                 width={75}
                                 height={75}
                                 priority
+                                unoptimized
                             />
                             <div className="hidden md:flex flex-col justify-center items-center w-[250px]">
                                 <p className="font-display text-sm text-white mb-0">Canine Minds & Manners</p>
