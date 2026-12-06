@@ -26,12 +26,6 @@
     "lint": "pnpm --filter web lint",
     "type-check": "pnpm -r type-check"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "sharp"
-    ]
-  },
   "prettier": "@sanity/prettier-config",
   "devDependencies": {
     "@sanity/prettier-config": "^3.0.0",
