@@ -23,16 +23,6 @@ const presentationFrameAncestors = [
   .join(' ')
 
 const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'cdn.sanity.io',
-        port: '',
-        pathname: '/images/**',
-      },
-    ],
-  },
   async headers() {
     // Allow the site to be embedded by Sanity Presentation inside the Studio.
     // Keep this narrowly scoped to frame embedding only.

@@ -1,10 +1,20 @@
 'use client'
 
 import { stegaClean } from '@sanity/client/stega'
-import Image from 'next/image'
+import NextImage, { type ImageProps } from 'next/image'
+import { imageLoader } from 'next-sanity/image'
 import { getImageDimensions } from '@sanity/asset-utils'
 import { urlForImage } from '@/sanity/lib/utils'
 import { cn } from '@/lib/utils'
+
+/**
+ * next/image wired to the Sanity CDN loader. The CDN does the resizing
+ * (w=, auto=format, q=) so these images never go through Vercel Image
+ * Optimization. `sizes`/`width`/`quality` still drive the generated srcset.
+ */
+function Image(props: Omit<ImageProps, 'loader'>) {
+    return <NextImage {...props} loader={imageLoader} />
+}
 
 interface SanityImageProps {
     image: any
