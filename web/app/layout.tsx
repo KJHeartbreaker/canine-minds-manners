@@ -13,11 +13,10 @@ import DraftModeToast from '@/app/components/DraftModeToast'
 import Footer from '@/app/components/footer/Footer'
 import Header from '@/app/components/header/Header'
 import { OrganizationSchema } from '@/app/components/StructuredData'
-import * as demo from '@/sanity/lib/demo'
 import { sanityFetch, SanityLive } from '@/sanity/lib/live'
 import { settingsQuery } from '@/sanity/lib/queries'
 import { getSiteUrl } from '@/sanity/lib/site-url'
-import { resolveOpenGraphImage } from '@/sanity/lib/utils'
+import { resolveOpenGraphImage, siteName } from '@/sanity/lib/utils'
 import { handleError } from './client-utils'
 
 /**
@@ -31,8 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
     stega: false,
     tags: ['settings'],
   })
-  const title = settings?.title || demo.title
-  const description = settings?.description || demo.description
+  const title = settings?.title || siteName
+  const description = settings?.description
+    ? toPlainText(settings.description)
+    : 'Professional dog training in Calgary.'
 
   const ogImage = resolveOpenGraphImage(settings?.ogImage)
   let metadataBase: URL | undefined = undefined
@@ -50,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${title}`,
       default: title,
     },
-    description: toPlainText(description),
+    description,
     // Icons are handled by file-based metadata (icon.png, apple-icon.png in app directory)
     openGraph: {
       images: ogImage ? [ogImage] : [],

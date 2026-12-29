@@ -10,7 +10,7 @@ import { ArticleSchema, BreadcrumbListSchemaComponent } from '@/app/components/S
 import { sanityFetch } from '@/sanity/lib/live'
 import { postPagesSlugs, postQuery, settingsQuery } from '@/sanity/lib/queries'
 import { getSiteUrl } from '@/sanity/lib/site-url'
-import { resolveOpenGraphImage, urlForImage } from '@/sanity/lib/utils'
+import { pageTitle, resolveOpenGraphImage, urlForImage } from '@/sanity/lib/utils'
 import type { PostWithSEO } from '@/sanity/lib/types'
 
 type Props = {
@@ -78,7 +78,7 @@ export async function generateMetadata(props: Props, parent: ResolvingMetadata):
 
   return {
     authors: post?.author?.name ? [{ name: post.author.name }] : [],
-    title: seoTitle,
+    title: pageTitle(seoTitle || 'Blog'),
     description: seoDescription,
     robots: noindex ? 'noindex' : undefined,
     alternates: {
