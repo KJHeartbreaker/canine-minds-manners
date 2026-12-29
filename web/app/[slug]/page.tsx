@@ -6,7 +6,7 @@ import { BreadcrumbListSchemaComponent } from '@/app/components/StructuredData'
 import { sanityFetch } from '@/sanity/lib/live'
 import { getPageQuery, pagesSlugs, settingsQuery } from '@/sanity/lib/queries'
 import { getSiteUrl } from '@/sanity/lib/site-url'
-import { resolveOpenGraphImage } from '@/sanity/lib/utils'
+import { pageTitle, resolveOpenGraphImage } from '@/sanity/lib/utils'
 import { GetPageQueryResult } from '@/sanity.types'
 import type { PageWithSEO } from '@/sanity/lib/types'
 
@@ -77,7 +77,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   )
 
   return {
-    title: seoTitle || 'Page', // Ensure we always have a title
+    title: pageTitle(seoTitle || 'Page'), // Ensure we always have a title
     description: seoDescription,
     robots: noindex ? 'noindex' : undefined,
     alternates: {

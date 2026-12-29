@@ -7,7 +7,7 @@ import { PostCardProps } from '@/app/components/cards/PostCard'
 import { sanityFetch } from '@/sanity/lib/live'
 import { allPostsQuery, blogLandingPageQuery, settingsQuery } from '@/sanity/lib/queries'
 import { getSiteUrl } from '@/sanity/lib/site-url'
-import { resolveOpenGraphImage } from '@/sanity/lib/utils'
+import { pageTitle, resolveOpenGraphImage } from '@/sanity/lib/utils'
 import { GetPageQueryResult } from '@/sanity.types'
 import type { BlogLandingPageWithSEO } from '@/sanity/lib/types'
 
@@ -52,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
   )
 
   return {
-    title: seoTitle,
+    title: pageTitle(seoTitle || 'Blog'),
     description: seoDescription,
     robots: noindex ? 'noindex' : undefined,
     alternates: {

@@ -176,3 +176,10 @@ export function dataAttr(config: DataAttributeConfig) {
     baseUrl: studioUrl,
   }).combine(config)
 }
+
+export const siteName = 'Canine Minds & Manners'
+
+// Titles authored in Sanity often already name the business, so skip the layout's suffix for those
+export function pageTitle(title: string) {
+  return /canine minds/i.test(title) ? {absolute: title} : title
+}
