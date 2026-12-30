@@ -385,6 +385,7 @@ export type DateTimeV2 = {
   totalSpots?: number
   bookingsCount?: number
   availability?: 'open' | 'nearlyFull' | 'full'
+  lastAcuityUpdate?: string
 }
 
 export type DateTime = {
