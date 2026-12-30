@@ -20,6 +20,8 @@ yarn-error.log*
 .env
 .env.*
 !.env.example
+# Public settings used only for production Studio builds
+!studio/.env.production
 
 # vercel
 .vercel
