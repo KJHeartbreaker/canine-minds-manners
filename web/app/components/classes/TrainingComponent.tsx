@@ -1,8 +1,10 @@
 'use client'
 
 import { PortableTextBlock } from 'next-sanity'
+import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import { formatClassDate, isRegistrationClosed, visibleSessions } from '@/lib/classDates'
 import { useAcuityEmbed } from '@/lib/hooks/useAcuityEmbed'
 import SimplePortableText from '../portableText/SimplePortableText'
 import SanityImage from '../SanityImage'
@@ -36,20 +38,11 @@ interface TrainingSession {
     acuityCategoryUrl?: string
 }
 
-/**
- * Formats a date string to a readable format
- */
-function formatDate(dateString: string): string {
-    const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-    })
-}
+// Read once per page load; the server has no "now" so that cached HTML still matches on load
+let browserNow: number | undefined
+const getBrowserNow = () => (browserNow ??= Date.now())
+const getServerNow = () => null
+const subscribeToNothing = () => () => {}
 
 /**
  * Training Component
@@ -70,6 +63,9 @@ export default function TrainingComponent({
     // Load Acuity embed scripts if needed
     useAcuityEmbed()
 
+    // The date rules depend on today, and pages are cached, so apply them in the browser
+    const now = useSyncExternalStore(subscribeToNothing, getBrowserNow, getServerNow)
+
     // Don't render if name is missing
     if (!name) {
         return null
@@ -79,6 +75,8 @@ export default function TrainingComponent({
     const hasUpcomingClasses = upcomingClasses && upcomingClasses.length > 0
     const isGroupClass = trainingType === 'group'
     const isPrivateTraining = trainingType === 'private'
+    const sessions = now === null ? (upcomingClasses ?? []) : visibleSessions(upcomingClasses ?? [], now)
+    const allClosed = now !== null && sessions.every((session) => isRegistrationClosed(session, now))
 
     return (
         <ContentContainer
@@ -113,24 +111,29 @@ export default function TrainingComponent({
                             {/* New format with Acuity IDs */}
                             {hasUpcomingClasses ? (
                                 <>
-                                    <h4 className="text-orange mb-2">Book your spot for one of our upcoming classes:</h4>
-                                    {upcomingClasses?.map((uC) => {
-                                        const formattedDate = uC.dateTime ? formatDate(uC.dateTime) : ''
+                                    <h4 className="text-orange mb-2">
+                                        {allClosed ? 'Our most recent class:' : 'Book your spot for one of our upcoming classes:'}
+                                    </h4>
+                                    {sessions.map((uC) => {
+                                        const formattedDate = uC.dateTime ? formatClassDate(uC.dateTime) : ''
                                         const isFull = uC.availability === 'full'
-                                        const availabilityBadge = isFull ? (
+                                        const isClosed = now !== null && isRegistrationClosed(uC, now)
+                                        const availabilityBadge = isClosed ? (
+                                            <span className="font-bold text-grey-33">REGISTRATION CLOSED</span>
+                                        ) : isFull ? (
                                             <span className="font-bold text-red">FULL</span>
                                         ) : (
                                             <span className="font-bold text-green">REGISTER NOW</span>
                                         )
 
-                                        // Show booking button (disabled if full)
+                                        // Show booking button (disabled if full or closed)
                                         if (uC.acuityId && formattedDate) {
                                             return (
                                                 <div key={uC._key}>
                                                     <AcuityButton
                                                         appointmentTypeId={uC.acuityId}
                                                         date={formattedDate}
-                                                        disabled={isFull}
+                                                        disabled={isFull || isClosed}
                                                         badge={availabilityBadge}
                                                     />
                                                 </div>
