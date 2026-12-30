@@ -2,6 +2,7 @@ import {BsCalendarDate as icon} from 'react-icons/bs'
 import {defineField, defineType} from 'sanity'
 import {AcuityIdInput} from '../../../components/DateTimeV2Input'
 import {AvailabilityCalculator} from '../../../components/AvailabilityCalculator'
+import {sessionSummary} from '../../../components/sessionSummary'
 
 export const dateTimeV2 = defineType({
   title: 'Date Time',
@@ -84,14 +85,29 @@ export const dateTimeV2 = defineType({
         input: AvailabilityCalculator,
       },
     }),
+    defineField({
+      title: 'Last update from Acuity',
+      name: 'lastAcuityUpdate',
+      type: 'datetime',
+      description: 'When a booking, reschedule or cancellation last changed this class',
+      options: {
+        dateFormat: 'YYYY-MM-DD',
+        timeFormat: 'h:mm A',
+        displayTimeZone: 'America/Regina', // Same clock as Alberta, also on out-of-date devices
+      },
+      readOnly: true,
+      hidden: ({value}) => !value,
+    }),
   ],
   preview: {
     select: {
       dateTime: 'dateTime',
       acuityId: 'acuityId',
-      subtitle: 'availability',
+      totalSpots: 'totalSpots',
+      bookingsCount: 'bookingsCount',
+      availability: 'availability',
     },
-    prepare({dateTime, acuityId, subtitle}) {
+    prepare({dateTime, acuityId, totalSpots, bookingsCount, availability}) {
       const displayDateTime = dateTime
         ? new Date(dateTime).toLocaleString('en-US', {
             month: 'long',
@@ -105,7 +121,7 @@ export const dateTimeV2 = defineType({
 
       return {
         title: displayDateTime,
-        subtitle: acuityId ? `Acuity ID: ${acuityId}` : subtitle,
+        subtitle: sessionSummary({dateTime, acuityId, totalSpots, bookingsCount, availability}),
       }
     },
   },
